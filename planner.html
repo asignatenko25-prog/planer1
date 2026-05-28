@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1366" />
+  <title>ПЛАНИРОВЩИК</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ================================================
+       ВЕРХНЯЯ ПАНЕЛЬ
+       ================================================ -->
+  <header class="top-bar" role="banner">
+
+    <!-- Текущая дата -->
+    <div class="top-bar__date" id="currentDate" aria-live="polite">
+      <!-- заполняется через JS -->
+    </div>
+
+    <!-- Переключатель режимов день / неделя / месяц -->
+    <nav class="view-switcher" id="viewSwitcher" role="tablist" aria-label="Режим просмотра">
+      <button class="view-switcher__btn view-switcher__btn--active"
+              id="viewDay" role="tab" aria-selected="true" data-view="day">
+        ДЕНЬ
+      </button>
+      <button class="view-switcher__btn"
+              id="viewWeek" role="tab" aria-selected="false" data-view="week">
+        НЕДЕЛЯ
+      </button>
+      <button class="view-switcher__btn"
+              id="viewMonth" role="tab" aria-selected="false" data-view="month">
+        МЕСЯЦ
+      </button>
+    </nav>
+
+    <!-- Строка быстрого ввода -->
+    <div class="quick-input" id="quickInputWrapper">
+      <input
+        class="quick-input__field"
+        id="quickInput"
+        type="text"
+        placeholder="09:00-10:30 название / категория  или  название / категория"
+        maxlength="120"
+        autocomplete="off"
+        aria-label="Быстрый ввод задачи"
+      />
+      <button class="btn btn--primary quick-input__submit" id="btnQuickAdd" type="button">
+        + ДОБАВИТЬ
+      </button>
+    </div>
+
+    <!-- Фильтры -->
+    <div class="filters" id="filters" role="group" aria-label="Фильтры">
+
+      <label class="filter-label" for="filterCategory">КАТ.</label>
+      <select class="filter-select" id="filterCategory" aria-label="Фильтр по категории">
+        <option value="">ВСЕ</option>
+        <option value="work">РАБОТА</option>
+        <option value="family">СЕМЬЯ</option>
+        <option value="self">Я</option>
+        <option value="study">ОБУЧЕНИЕ</option>
+        <option value="home">ДОМ</option>
+        <option value="other">ДРУГОЕ</option>
+      </select>
+
+      <label class="filter-label" for="filterStatus">СТА.</label>
+      <select class="filter-select" id="filterStatus" aria-label="Фильтр по статусу">
+        <option value="">ВСЕ</option>
+        <option value="done">СДЕЛАНО</option>
+        <option value="not-done">НЕ ВЫПОЛНЕНА</option>
+      </select>
+
+    </div>
+
+  </header>
+
+  <!-- ================================================
+       ТРИ КОЛОНКИ
+       ================================================ -->
+  <main class="layout" id="mainLayout" role="main">
+
+    <!-- ==== ЛЕВАЯ КОЛОНКА ==== -->
+    <aside class="layout__left" id="sidebarLeft" aria-label="Задачи без времени">
+
+      <!-- Задачи без времени -->
+      <section class="card card--accent-teal" id="untimed">
+        <h2 class="card__title">БЕЗ ВРЕМЕНИ</h2>
+        <div class="card__body">
+          <ul class="task-list" id="untimedList" role="list" aria-label="Задачи без времени">
+            <!-- карточки задач — вставляются через JS -->
+          </ul>
+          <p class="empty-hint" id="untimedEmpty">Нет задач на сегодня</p>
+        </div>
+      </section>
+
+      <!-- Не выполнено за день -->
+      <section class="card card--accent-coral" id="failedToday">
+        <h2 class="card__title">НЕ ВЫПОЛНЕНО СЕГОДНЯ</h2>
+        <div class="card__body">
+          <ul class="task-list" id="failedTodayList" role="list" aria-label="Не выполнено за день">
+            <!-- вставляется через JS -->
+          </ul>
+          <p class="empty-hint" id="failedTodayEmpty">ВСЁ СДЕЛАНО!</p>
+        </div>
+      </section>
+
+      <!-- Перенести / Спланировать -->
+      <section class="card card--accent-success" id="reschedule">
+        <h2 class="card__title">ВЫПОЛНЕНО СЕГОДНЯ</h2>
+        <div class="card__body">
+          <ul class="task-list" id="rescheduleList" role="list" aria-label="Выполненные задачи">
+            <!-- вставляется через JS -->
+          </ul>
+          <p class="empty-hint" id="rescheduleEmpty">ЕЩЁ НИ ОДНОЙ</p>
+        </div>
+      </section>
+
+    </aside>
+
+    <!-- ==== ЦЕНТРАЛЬНАЯ КОЛОНКА — ВРЕМЕННАЯ ШКАЛА ==== -->
+    <section class="layout__center" id="timeline" aria-label="Временная шкала дня">
+
+      <div class="card timeline-card">
+        <h2 class="card__title" id="timelineTitle">РАСПИСАНИЕ ДНЯ</h2>
+
+        <div class="card__body timeline__body" id="timelineBody">
+
+          <!-- Вертикальная шкала часов (00–23) -->
+          <ol class="timeline__scale" id="timelineScale" aria-hidden="true">
+            <!-- слоты 00:00–23:00 генерируются JS-ом -->
+            <!-- структура одного элемента:
+                 <li class="timeline__hour" data-hour="9">
+                   <span class="timeline__hour-label">09:00</span>
+                 </li>
+            -->
+          </ol>
+
+          <!-- Область временны́х задач-карточек -->
+          <div class="timeline__slots" id="timelineSlots"
+               role="list" aria-label="Задачи по времени">
+            <!-- временны́е задачи позиционируются через JS -->
+            <!-- структура одной временно́й задачи:
+                 <article class="task-card task-card--timed" role="listitem" data-id="...">
+                   ...
+                 </article>
+            -->
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==== ПРАВАЯ КОЛОНКА — АНАЛИТИКА ==== -->
+    <aside class="layout__right" id="sidebarRight" aria-label="Аналитика">
+
+      <!-- SVG-кольцевая диаграмма -->
+      <section class="card" id="analyticsChart">
+        <h2 class="card__title">КАТЕГОРИИ</h2>
+        <div class="card__body analytics__chart-wrapper">
+
+          <!-- SVG обёрнут в контейнер для центральной подписи -->
+          <div class="donut-chart-container">
+            <svg
+              id="donutChart"
+              class="donut-chart"
+              viewBox="0 0 200 200"
+              role="img"
+              aria-label="Кольцевая диаграмма по категориям"
+            >
+              <!-- фоновое кольцо — светло-серое -->
+              <circle class="donut-chart__track"
+                      cx="100" cy="100" r="70"
+                      fill="none" stroke="#E4DDD4" stroke-width="34" />
+              <!-- сегменты категорий вставляются через JS:
+                   <circle class="donut-chart__segment" data-category="work"
+                     cx="100" cy="100" r="70"
+                     fill="none" stroke="var(--cat-work)" stroke-width="34"
+                     stroke-dasharray="FILLED GAP"
+                     stroke-dashoffset="OFFSET" />
+              -->
+            </svg>
+            <!-- подпись в центре кольца, заполняется через JS -->
+            <div class="donut-chart__center-label">
+              <span class="donut-chart__center-value" id="donutCenterValue">—</span>
+              <span class="donut-chart__center-text" id="donutCenterText">задач</span>
+            </div>
+          </div>
+
+          <!-- Легенда -->
+          <ul class="donut-legend" id="donutLegend" role="list" aria-label="Легенда диаграммы">
+            <!-- вставляется через JS -->
+          </ul>
+
+        </div>
+      </section>
+
+      <!-- Суммарные часы по категориям -->
+      <section class="card" id="analyticsHours">
+        <h2 class="card__title">ЧАСЫ ПО КАТЕГОРИЯМ</h2>
+        <div class="card__body">
+          <ul class="hours-list" id="hoursList" role="list" aria-label="Часы по категориям">
+            <li class="hours-list__item" data-category="work">
+              <span class="hours-list__dot" aria-hidden="true"></span>
+              <span class="hours-list__label">Работа</span>
+              <span class="hours-list__value" id="hoursWork">0ч</span>
+            </li>
+            <li class="hours-list__item" data-category="family">
+              <span class="hours-list__dot" aria-hidden="true"></span>
+              <span class="hours-list__label">Семья</span>
+              <span class="hours-list__value" id="hoursFamily">0ч</span>
+            </li>
+            <li class="hours-list__item" data-category="self">
+              <span class="hours-list__dot" aria-hidden="true"></span>
+              <span class="hours-list__label">Я</span>
+              <span class="hours-list__value" id="hoursSelf">0ч</span>
+            </li>
+            <li class="hours-list__item" data-category="study">
+              <span class="hours-list__dot" aria-hidden="true"></span>
+              <span class="hours-list__label">Обучение</span>
+              <span class="hours-list__value" id="hoursStudy">0ч</span>
+            </li>
+            <li class="hours-list__item" data-category="home">
+              <span class="hours-list__dot" aria-hidden="true"></span>
+              <span class="hours-list__label">Дом</span>
+              <span class="hours-list__value" id="hoursHome">0ч</span>
+            </li>
+            <li class="hours-list__item" data-category="other">
+              <span class="hours-list__dot" aria-hidden="true"></span>
+              <span class="hours-list__label">Другое</span>
+              <span class="hours-list__value" id="hoursOther">0ч</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Счётчики задач -->
+      <section class="card" id="analyticsCounters">
+        <h2 class="card__title">ИТОГО</h2>
+        <div class="card__body counters" role="group" aria-label="Счётчики задач">
+
+          <div class="counter counter--total">
+            <span class="counter__value" id="counterTotal">0</span>
+            <span class="counter__label">ВСЕГО</span>
+          </div>
+
+          <div class="counter counter--done">
+            <span class="counter__value" id="counterDone">0</span>
+            <span class="counter__label">СДЕЛАНО</span>
+          </div>
+
+          <div class="counter counter--undone">
+            <span class="counter__value" id="counterUndone">0</span>
+            <span class="counter__label">НЕ ВЫПОЛНЕНО</span>
+          </div>
+
+        </div>
+      </section>
+
+    </aside>
+
+    <!-- ==== ПРЕДСТАВЛЕНИЯ: НЕДЕЛЯ / МЕСЯЦ ==== -->
+    <div class="calendar-view" id="calendarView" hidden
+         aria-live="polite" aria-label="Обзор периода">
+      <!-- содержимое генерируется через JS -->
+    </div>
+
+  </main>
+
+  <!-- ================================================
+       МОДАЛЬНАЯ ФОРМА ДОБАВЛЕНИЯ ЗАДАЧИ
+       ================================================ -->
+  <div class="modal-overlay" id="modalOverlay"
+       role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+
+    <div class="modal card">
+
+      <header class="modal__header">
+        <h2 class="card__title" id="modalTitle">НОВАЯ ЗАДАЧА</h2>
+        <button class="modal__close btn btn--secondary"
+                id="btnModalClose" type="button" aria-label="Закрыть форму">✕</button>
+      </header>
+
+      <form class="modal__body task-form" id="taskForm" novalidate>
+
+        <!-- Название -->
+        <div class="form-group">
+          <label class="form-label" for="taskTitle">НАЗВАНИЕ *</label>
+          <input class="form-input" id="taskTitle" name="taskTitle"
+                 type="text" placeholder="Что нужно сделать?"
+                 maxlength="120" required autocomplete="off" />
+          <span class="form-error" id="taskTitleError" role="alert" hidden>
+            Введите название задачи
+          </span>
+        </div>
+
+        <!-- Дата -->
+        <div class="form-group">
+          <label class="form-label" for="taskDate">ДАТА *</label>
+          <input class="form-input" id="taskDate" name="taskDate"
+                 type="date" required />
+          <span class="form-error" id="taskDateError" role="alert" hidden>
+            Выберите дату
+          </span>
+        </div>
+
+        <!-- Время начала и конца -->
+        <div class="form-group">
+          <div class="form-row">
+            <div class="form-group form-group--half">
+              <label class="form-label" for="taskTimeStart">НАЧАЛО</label>
+              <input class="form-input" id="taskTimeStart" name="taskTimeStart" type="time" />
+            </div>
+            <div class="form-group form-group--half">
+              <label class="form-label" for="taskTimeEnd">КОНЕЦ</label>
+              <input class="form-input" id="taskTimeEnd" name="taskTimeEnd" type="time" />
+            </div>
+          </div>
+          <span class="form-error" id="taskTimeError" role="alert" hidden>
+            Укажите оба времени, и окончание должно быть позже начала
+          </span>
+        </div>
+
+        <!-- Категория -->
+        <div class="form-group">
+          <label class="form-label" for="taskCategory">КАТЕГОРИЯ *</label>
+          <select class="form-input form-select" id="taskCategory" name="taskCategory" required>
+            <option value="" disabled selected>ВЫБРАТЬ...</option>
+            <option value="work">РАБОТА</option>
+            <option value="family">СЕМЬЯ</option>
+            <option value="self">Я</option>
+            <option value="study">ОБУЧЕНИЕ</option>
+            <option value="home">ДОМ</option>
+            <option value="other">ДРУГОЕ</option>
+          </select>
+          <span class="form-error" id="taskCategoryError" role="alert" hidden>
+            Выберите категорию
+          </span>
+        </div>
+
+        <!-- Кнопки -->
+        <div class="form-actions">
+          <button class="btn btn--primary" id="btnCreateTask" type="submit">
+            СОЗДАТЬ ЗАДАЧУ
+          </button>
+          <button class="btn btn--secondary" id="btnCancelTask" type="button">
+            ОТМЕНА
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+  </div><!-- /modal -->
+
+  <script src="app.js"></script>
+</body>
+</html>

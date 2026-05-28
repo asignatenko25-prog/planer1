@@ -1,0 +1,1203 @@
+/* =============================================
+   ПЛАНИРОВЩИК — MINIMAL WARM
+   Десктоп, минимум 1366×768. Без мобильной адаптации.
+   ============================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+
+/* ─── СБРОС ─────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ─── ТОКЕНЫ ────────────────────────────────── */
+:root {
+  /* поверхности */
+  --bg:        #F5F1EB;
+  --surface:   #FEFCF9;
+  --surface-2: #F0EDE7;
+  --surface-3: #EAE6DF;
+
+  /* текст */
+  --text:   #2C2825;
+  --text-2: #7A726A;
+  --text-3: #B0A89E;
+
+  /* граница */
+  --border:       #E4DDD4;
+  --border-focus: #A09080;
+
+  /* тени */
+  --shadow-sm: 0 1px 3px rgba(44,40,37,.07);
+  --shadow-md: 0 3px 10px rgba(44,40,37,.09);
+  --shadow-lg: 0 8px 24px rgba(44,40,37,.13);
+
+  /* скругления */
+  --r-xs:  4px;
+  --r-sm:  6px;
+  --r-md:  10px;
+  --r-lg:  14px;
+  --r-xl:  20px;
+  --r-pill: 999px;
+
+  /* акценты */
+  --accent:       #5C9E97;
+  --accent-hover: #4A8D86;
+  --accent-light: #E4F3F2;
+  --danger:       #C4706A;
+  --danger-light: #FAEAE8;
+  --success:      #6A9B72;
+  --success-light: #E7F2E9;
+
+  /* категории — основной цвет */
+  --cat-work:   #4A8F88;
+  --cat-family: #C9706A;
+  --cat-self:   #8B81BB;
+  --cat-study:  #B8923A;
+  --cat-home:   #6A9B72;
+  --cat-other:  #7A8FA6;
+
+  /* категории — светлый фон */
+  --cat-work-bg:   #E8F4F3;
+  --cat-family-bg: #FAEAE8;
+  --cat-self-bg:   #EDE9F6;
+  --cat-study-bg:  #F5EDDF;
+  --cat-home-bg:   #E7F2E9;
+  --cat-other-bg:  #E8EDF3;
+
+  /* шкала времени */
+  --hour-height: 64px;
+}
+
+/* ─── БАЗОВЫЕ СТИЛИ ─────────────────────────── */
+html, body {
+  min-width: 1366px;
+  min-height: 768px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── ВЕРХНЯЯ ПАНЕЛЬ ────────────────────────── */
+.top-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 22px;
+  height: 56px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  box-shadow: var(--shadow-sm);
+}
+
+.top-bar__date {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  min-width: 200px;
+}
+
+/* ─── ПЕРЕКЛЮЧАТЕЛЬ РЕЖИМОВ ─────────────────── */
+.view-switcher {
+  display: flex;
+  gap: 2px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  padding: 3px;
+  flex-shrink: 0;
+}
+
+.view-switcher__btn {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 5px 16px;
+  background: transparent;
+  color: var(--text-2);
+  border: none;
+  border-radius: var(--r-pill);
+  cursor: pointer;
+  transition: background .15s, color .15s, box-shadow .15s;
+  user-select: none;
+}
+.view-switcher__btn:hover { color: var(--text); background: var(--surface-3); }
+.view-switcher__btn--active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ─── СТРОКА БЫСТРОГО ВВОДА ─────────────────── */
+.quick-input {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: 6px;
+}
+
+.quick-input__field {
+  flex: 1;
+  min-width: 0;
+  font-family: inherit;
+  font-size: 14px;
+  padding: 0 16px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--text);
+  outline: none;
+  transition: border-color .15s, background .15s, box-shadow .15s;
+}
+.quick-input__field::placeholder { color: var(--text-3); }
+.quick-input__field:focus {
+  background: var(--surface);
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px rgba(92,158,151,.12);
+}
+
+/* состояние ошибки — красная рамка + тряска */
+.quick-input__field--error {
+  border-color: var(--danger) !important;
+  box-shadow: 0 0 0 3px rgba(196,112,106,.18) !important;
+  animation: quickInputShake .35s ease;
+}
+
+@keyframes quickInputShake {
+  0%,100% { transform: translateX(0); }
+  20%     { transform: translateX(-5px); }
+  40%     { transform: translateX(5px); }
+  60%     { transform: translateX(-3px); }
+  80%     { transform: translateX(3px); }
+}
+
+.quick-input__submit { height: 36px; flex-shrink: 0; }
+
+/* ─── ФИЛЬТРЫ ───────────────────────────────── */
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.filter-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+.filter-select {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 4px 10px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23B0A89E'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 28px;
+}
+.filter-select:focus {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px rgba(92,158,151,.12);
+}
+
+/* ─── КНОПКИ ────────────────────────────────── */
+.btn {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 8px 18px;
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  cursor: pointer;
+  transition: background .15s, box-shadow .15s, transform .07s;
+  white-space: nowrap;
+  line-height: 1;
+  user-select: none;
+}
+.btn:active { transform: scale(.97); }
+
+.btn--primary {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 1px 4px rgba(74,143,136,.25);
+}
+.btn--primary:hover {
+  background: var(--accent-hover);
+  box-shadow: 0 2px 8px rgba(74,143,136,.3);
+}
+
+.btn--secondary {
+  background: var(--surface-2);
+  color: var(--text-2);
+  border-color: var(--border);
+}
+.btn--secondary:hover { background: var(--surface-3); color: var(--text); }
+
+.btn--ghost {
+  background: transparent;
+  color: var(--text-2);
+}
+.btn--ghost:hover { background: var(--surface-2); color: var(--text); }
+
+.btn--danger {
+  background: var(--danger-light);
+  color: var(--danger);
+  border-color: transparent;
+}
+.btn--danger:hover { background: var(--danger); color: #fff; }
+
+/* ─── ТРЁХКОЛОНОЧНАЯ РАСКЛАДКА ──────────────── */
+.layout {
+  display: grid;
+  grid-template-columns: 280px 1fr 264px;
+  gap: 14px;
+  padding: 14px 18px;
+  height: calc(100vh - 56px);
+  overflow: hidden;
+}
+
+.layout__left,
+.layout__right {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 2px;   /* компенсация скроллбара */
+}
+
+.layout__center {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* ─── КАРТОЧКИ-КОНТЕЙНЕРЫ ───────────────────── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+/* цветная полоска сверху по смыслу блока */
+.card--accent-teal    { border-top: 3px solid var(--cat-work); }
+.card--accent-coral   { border-top: 3px solid var(--cat-family); }
+.card--accent-sage    { border-top: 3px solid var(--cat-home); }
+.card--accent-success { border-top: 3px solid var(--success); }
+
+.card__title {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  padding: 11px 14px 9px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.card__body {
+  padding: 10px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+/* ─── ЗАДАЧА-КАРТОЧКА (базовый блок) ────────── */
+/*
+  Структура (генерируется JS):
+  <article class="task-card [task-card--done | task-card--undone]
+                            task-card--[untimed | timed]"
+           data-category="work" data-id="...">
+    <button class="task-card__check" aria-label="..."></button>
+    <div class="task-card__body">
+      <span class="task-card__title">Название</span>
+      <div class="task-card__meta">
+        <span class="category-badge category-badge--work">работа</span>
+        <span class="task-card__time">10:00 – 11:30</span>
+      </div>
+    </div>
+    <button class="task-card__del btn btn--ghost" aria-label="Удалить">×</button>
+  </article>
+*/
+
+.task-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  border-left: 3px solid var(--border);   /* переопределяется data-category */
+  transition: box-shadow .15s, opacity .2s;
+  position: relative;
+  cursor: default;
+}
+.task-card:hover { box-shadow: var(--shadow-md); }
+
+/* левый акцент по категории */
+.task-card[data-category="work"]   { border-left-color: var(--cat-work); }
+.task-card[data-category="family"] { border-left-color: var(--cat-family); }
+.task-card[data-category="self"]   { border-left-color: var(--cat-self); }
+.task-card[data-category="study"]  { border-left-color: var(--cat-study); }
+.task-card[data-category="home"]   { border-left-color: var(--cat-home); }
+.task-card[data-category="other"]  { border-left-color: var(--cat-other); }
+
+/* ── кнопка-чекбокс ── */
+.task-card__check {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  border: 1.5px solid var(--border);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color .15s, background .15s;
+}
+.task-card__check:hover { border-color: var(--accent); }
+
+/* ── содержимое ── */
+.task-card__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.task-card__title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.task-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.task-card__time {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+/* ── кнопка удаления ── */
+.task-card__del {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1;
+  border-radius: var(--r-xs);
+  color: var(--text-3);
+  opacity: 0;
+  transition: opacity .1s, color .1s, background .1s;
+}
+.task-card:hover .task-card__del { opacity: 1; }
+.task-card__del:hover { color: var(--danger); background: var(--danger-light); }
+
+/* ─── СТАТУС: ВЫПОЛНЕНО ─────────────────────── */
+.task-card--done {
+  background: var(--surface-2);
+  border-left-color: var(--text-3) !important;
+  opacity: .72;
+}
+.task-card--done .task-card__title {
+  text-decoration: line-through;
+  color: var(--text-3);
+}
+.task-card--done .task-card__check {
+  background: var(--success);
+  border-color: var(--success);
+}
+/* галочка внутри чекбокса для выполненной задачи */
+.task-card--done .task-card__check::after {
+  content: '';
+  display: block;
+  width: 9px;
+  height: 5px;
+  border-left: 1.5px solid #fff;
+  border-bottom: 1.5px solid #fff;
+  transform: rotate(-45deg) translate(1px, -1px);
+}
+
+/* ─── СЧЁТЧИК В ЗАГОЛОВКЕ БЛОКА ─────────────── */
+/* Вставляется JS-ом как <span class="card__count"> */
+.card__count {
+  font-size: 10px;
+  font-weight: 700;
+  background: var(--danger-light);
+  color: var(--danger);
+  border-radius: var(--r-pill);
+  padding: 1px 6px;
+  margin-left: 6px;
+  vertical-align: middle;
+  letter-spacing: 0;
+}
+.card__count--zero {
+  background: var(--surface-3);
+  color: var(--text-3);
+}
+
+/* ─── СТАТУС: НЕ ВЫПОЛНЕНА ──────────────────── */
+.task-card--undone {
+  background: var(--surface);
+}
+/* небольшое визуальное выделение просроченных */
+.task-card--overdue {
+  background: #FFF8F7;
+  border-left-color: var(--danger) !important;
+}
+.task-card--overdue .task-card__time { color: var(--danger); }
+
+/* ─── СПИСКИ ЗАДАЧ ──────────────────────────── */
+.task-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+/* ─── ПОДСКАЗКА "ПУСТО" ─────────────────────── */
+.empty-hint {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-3);
+  text-align: center;
+  padding: 20px 12px;
+  border: 1px dashed var(--border);
+  border-radius: var(--r-sm);
+  margin-top: 4px;
+}
+
+/* ─── ВРЕМЕННАЯ ШКАЛА ───────────────────────── */
+.timeline-card {
+  flex: 1;
+  min-height: 0;
+}
+
+.timeline__body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;              /* отменяем 10px от .card__body */
+}
+
+/* шкала часов слева */
+.timeline__scale {
+  list-style: none;
+  width: 46px;
+  flex-shrink: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--surface-2);
+  border-right: 1px solid var(--border);
+  /* скроллим синхронно со слотами через JS */
+  scrollbar-width: none;
+}
+.timeline__scale::-webkit-scrollbar { display: none; }
+
+.timeline__hour {
+  height: var(--hour-height);
+  display: flex;
+  align-items: flex-start;
+  padding: 5px 6px 0;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+
+.timeline__hour-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-3);
+  line-height: 1;
+  user-select: none;
+}
+
+/* получасовая отметка */
+.timeline__hour::after {
+  content: '';
+  position: absolute;
+  bottom: calc(var(--hour-height) / 2);
+  right: 0;
+  left: 14px;
+  height: 1px;
+  background: var(--border);
+  opacity: .5;
+}
+
+/* область задач с временем */
+.timeline__slots {
+  flex: 1;
+  position: relative;
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* высота = 24 × --hour-height */
+  min-height: calc(24 * var(--hour-height));
+  /* тонкие разделители часов */
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(var(--hour-height) / 2 - 0.5px),
+      var(--border) calc(var(--hour-height) / 2 - 0.5px),
+      var(--border) calc(var(--hour-height) / 2),
+      transparent calc(var(--hour-height) / 2),
+      transparent calc(var(--hour-height) - 0.5px),
+      var(--border) calc(var(--hour-height) - 0.5px),
+      var(--border) var(--hour-height)
+    );
+  background-size: 100% var(--hour-height);
+  background-attachment: local;
+}
+
+/* ─── ПУСТАЯ ПОДСКАЗКА НА ШКАЛЕ ────────────────── */
+/* рендерится JS-ом как последний дочерний элемент .timeline__slots */
+.timeline__empty {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  transform: translateY(-50%);
+  margin: 0 16px;
+  pointer-events: none;
+  border-style: dashed;
+}
+
+/* ─── ИНДИКАТОР ТЕКУЩЕГО ВРЕМЕНИ ────────────────── */
+.timeline__now {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  z-index: 10;
+}
+.timeline__now::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--danger);
+  flex-shrink: 0;
+  margin-left: -4px;
+}
+.timeline__now::after {
+  content: '';
+  flex: 1;
+  height: 1.5px;
+  background: var(--danger);
+  opacity: .7;
+}
+
+/* ─── КАРТОЧКА ЗАДАЧИ НА ШКАЛЕ ──────────────── */
+.task-card--timed {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  min-height: 28px;
+  border-radius: var(--r-sm);
+  padding: 4px 8px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  z-index: 2;
+  /* top и height задаются через JS */
+}
+.task-card--timed .task-card__title    { font-size: 12px; }
+.task-card--timed .task-card__time    { font-size: 10px; }
+/* время как inline-текст для очень маленьких карточек (< 44px) */
+.task-card__time--inline {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-3);
+  display: block;
+}
+/* выполненная тайминговая задача — приглушённый фон */
+.task-card--timed.task-card--done { background: var(--surface-2); }
+
+/* фон временной задачи в цвет категории (светлый) */
+.task-card--timed[data-category="work"]   { background: var(--cat-work-bg);   border-left-color: var(--cat-work); }
+.task-card--timed[data-category="family"] { background: var(--cat-family-bg); border-left-color: var(--cat-family); }
+.task-card--timed[data-category="self"]   { background: var(--cat-self-bg);   border-left-color: var(--cat-self); }
+.task-card--timed[data-category="study"]  { background: var(--cat-study-bg);  border-left-color: var(--cat-study); }
+.task-card--timed[data-category="home"]   { background: var(--cat-home-bg);   border-left-color: var(--cat-home); }
+.task-card--timed[data-category="other"]  { background: var(--cat-other-bg);  border-left-color: var(--cat-other); }
+
+/* ─── БЕЙДЖИ КАТЕГОРИЙ ──────────────────────── */
+.category-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  line-height: 1.6;
+}
+.category-badge--work   { background: var(--cat-work-bg);   color: var(--cat-work); }
+.category-badge--family { background: var(--cat-family-bg); color: var(--cat-family); }
+.category-badge--self   { background: var(--cat-self-bg);   color: var(--cat-self); }
+.category-badge--study  { background: var(--cat-study-bg);  color: var(--cat-study); }
+.category-badge--home   { background: var(--cat-home-bg);   color: var(--cat-home); }
+.category-badge--other  { background: var(--cat-other-bg);  color: var(--cat-other); }
+
+/* ─── АНАЛИТИКА: ДИАГРАММА ──────────────────── */
+.analytics__chart-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+/* обёртка SVG — чтобы диаграмма не расползалась */
+.donut-chart-container {
+  position: relative;
+  width: 160px;
+  height: 160px;
+  flex-shrink: 0;
+}
+
+.donut-chart {
+  display: block;
+  width: 160px;
+  height: 160px;
+  transform: rotate(-90deg);  /* 0° = правый центр → 0° = верхний центр */
+}
+
+/* подпись в центре кольца */
+.donut-chart__center-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.donut-chart__center-value {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1;
+}
+.donut-chart__center-text {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-3);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+/* легенда */
+.donut-legend {
+  list-style: none;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.donut-legend__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.donut-legend__item:last-child { border-bottom: none; }
+
+.donut-legend__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.donut-legend__name {
+  flex: 1;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.donut-legend__pct {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.donut-legend__item--empty {
+  opacity: 0.4;
+}
+
+/* ─── АНАЛИТИКА: ЧАСЫ ПО КАТЕГОРИЯМ ─────────── */
+.hours-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.hours-list__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.hours-list__item:last-child { border-bottom: none; }
+
+/* цветная точка-маркер категории */
+.hours-list__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.hours-list__item[data-category="work"]   .hours-list__dot { background: var(--cat-work); }
+.hours-list__item[data-category="family"] .hours-list__dot { background: var(--cat-family); }
+.hours-list__item[data-category="self"]   .hours-list__dot { background: var(--cat-self); }
+.hours-list__item[data-category="study"]  .hours-list__dot { background: var(--cat-study); }
+.hours-list__item[data-category="home"]   .hours-list__dot { background: var(--cat-home); }
+.hours-list__item[data-category="other"]  .hours-list__dot { background: var(--cat-other); }
+
+.hours-list__label {
+  flex: 1;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.hours-list__value {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─── АНАЛИТИКА: СЧЁТЧИКИ ───────────────────── */
+.counters {
+  display: flex;
+  justify-content: space-around;
+  gap: 6px;
+  padding: 6px 0 2px;
+}
+
+.counter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 12px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  flex: 1;
+  text-align: center;
+}
+
+.counter--done   { background: var(--success-light); }
+.counter--undone { background: var(--danger-light); }
+
+.counter__value {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--text);
+}
+.counter--total  .counter__value { color: var(--text); }
+.counter--done   .counter__value { color: var(--success); }
+.counter--undone .counter__value { color: var(--danger); }
+
+.counter__label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.counter--done   .counter__label { color: var(--success); opacity: .7; }
+.counter--undone .counter__label { color: var(--danger);  opacity: .7; }
+
+/* ─── ПРЕДСТАВЛЕНИЯ: НЕДЕЛЯ / МЕСЯЦ ─────────── */
+
+.calendar-view {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  overflow-y: auto;
+  padding: 0 4px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* Панель навигации: ‹ НАЗАД  период  ВПЕРЁД › */
+.calendar-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0 16px;
+  flex-shrink: 0;
+}
+
+.calendar-nav__period {
+  flex: 1;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: var(--text);
+}
+
+/* ── Неделя ── */
+.week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  flex: 1;
+}
+
+.week-day {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 10px 12px 12px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 200px;
+  transition: border-color .15s, background .15s;
+}
+
+.week-day:hover {
+  border-color: var(--border-focus);
+  background: var(--surface-2);
+}
+
+.week-day--today    { border-color: var(--accent); }
+.week-day--selected { background: var(--accent); border-color: var(--accent); }
+.week-day--selected:hover { background: var(--accent-hover); }
+
+.week-day__header {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.week-day__abbr {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: var(--text-3);
+  text-transform: uppercase;
+}
+
+.week-day__date {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.week-day--today .week-day__date   { color: var(--accent); }
+.week-day--selected .week-day__abbr,
+.week-day--selected .week-day__date { color: rgba(255,255,255,.9); }
+.week-day--today.week-day--selected .week-day__date { color: white; }
+
+.week-day__count {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-3);
+  background: var(--surface-2);
+  padding: 2px 6px;
+  border-radius: 10px;
+}
+
+.week-day--selected .week-day__count {
+  background: rgba(255,255,255,.2);
+  color: rgba(255,255,255,.9);
+}
+
+.week-day__tasks {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+}
+
+.week-day__task {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 2px 5px;
+  border-radius: 3px;
+  background: var(--surface-2);
+  border-left: 2px solid var(--border);
+}
+
+.week-task--work   { border-left-color: var(--cat-work); }
+.week-task--family { border-left-color: var(--cat-family); }
+.week-task--self   { border-left-color: var(--cat-self); }
+.week-task--study  { border-left-color: var(--cat-study); }
+.week-task--home   { border-left-color: var(--cat-home); }
+.week-task--other  { border-left-color: var(--cat-other); }
+
+.week-day__task--done { opacity: .5; text-decoration: line-through; }
+
+.week-day__more {
+  font-size: 11px;
+  color: var(--text-3);
+  padding: 2px 4px;
+}
+
+.week-day--selected .week-day__task {
+  background: rgba(255,255,255,.15);
+  color: rgba(255,255,255,.9);
+  border-left-color: rgba(255,255,255,.4);
+}
+
+.week-day--selected .week-day__more {
+  color: rgba(255,255,255,.6);
+}
+
+/* ── Месяц ── */
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.month-grid__header {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: var(--text-3);
+  padding: 6px 0 10px;
+  text-transform: uppercase;
+}
+
+.month-cell {
+  min-height: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 6px 8px 4px;
+  border-radius: var(--r-md);
+  cursor: pointer;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  text-align: left;
+  transition: background .12s, border-color .12s;
+}
+
+.month-cell:hover { background: var(--surface-2); border-color: var(--border-focus); }
+
+.month-cell--other-month { opacity: .35; background: transparent; border-color: transparent; }
+.month-cell--today       { border-color: var(--accent); }
+.month-cell--selected    { background: var(--accent); border-color: var(--accent); }
+.month-cell--selected:hover { background: var(--accent-hover); }
+
+.month-cell__num {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.month-cell--today .month-cell__num    { color: var(--accent); }
+.month-cell--selected .month-cell__num { color: white; }
+.month-cell--today.month-cell--selected .month-cell__num { color: white; }
+
+.month-cell__indicators {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+
+.month-cell__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-3);
+  flex-shrink: 0;
+}
+
+.month-dot--work   { background: var(--cat-work); }
+.month-dot--family { background: var(--cat-family); }
+.month-dot--self   { background: var(--cat-self); }
+.month-dot--study  { background: var(--cat-study); }
+.month-dot--home   { background: var(--cat-home); }
+.month-dot--other  { background: var(--cat-other); }
+.month-dot--done   { opacity: .45; }
+
+.month-cell__count {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-3);
+  margin-top: 2px;
+}
+
+.month-cell--selected .month-cell__dot {
+  background: rgba(255,255,255,.7);
+}
+
+.month-cell--selected .month-cell__count {
+  color: rgba(255,255,255,.7);
+}
+
+/* ─── МОДАЛЬНОЕ ОКНО ────────────────────────── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(44,40,37,.4);
+  backdrop-filter: blur(4px);
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay[hidden] { display: none; }
+
+.modal {
+  width: 456px;
+  max-height: 92vh;
+  overflow-y: auto;
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-lg);
+}
+
+.modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 18px 0;
+}
+
+.modal__header .card__title {
+  border: none;
+  padding: 0;
+  font-size: 11px;
+}
+
+.modal__close {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  font-size: 15px;
+  line-height: 1;
+  border-radius: var(--r-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: none;
+  color: var(--text-3);
+  flex-shrink: 0;
+}
+.modal__close:hover { color: var(--text); background: var(--surface-2); }
+
+.modal__body { padding: 16px 18px 20px; }
+
+/* ─── ФОРМА ЗАДАЧИ ──────────────────────────── */
+.task-form { display: flex; flex-direction: column; gap: 14px; }
+
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+
+.form-row { display: flex; gap: 12px; }
+.form-group--half { flex: 1; }
+
+.form-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.form-input {
+  font-family: inherit;
+  font-size: 14px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  outline: none;
+  width: 100%;
+  transition: border-color .15s, background .15s, box-shadow .15s;
+}
+.form-input:focus {
+  background: var(--surface);
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px rgba(92,158,151,.12);
+}
+.form-input::placeholder { color: var(--text-3); }
+
+.form-select {
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23B0A89E'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 30px;
+}
+
+.form-error {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--danger);
+}
+.form-error[hidden] { display: none; }
+
+.form-actions { display: flex; gap: 8px; padding-top: 4px; }
+.form-actions .btn { flex: 1; padding-top: 10px; padding-bottom: 10px; }
+
+/* ─── СКРОЛЛБАР ─────────────────────────────── */
+::-webkit-scrollbar       { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--surface-3);
+  border-radius: var(--r-pill);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
